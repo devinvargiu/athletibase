@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Backups & Attachments (generated at runtime)
+backups/*.sql.gz
+attachments/*.enc
+!attachments/.gitkeep
+!backups/.gitkeep
+
+# Testing & Coverage
+.coverage
+htmlcov/
+backend/.pytest_cache/
+frontend/coverage/
+
+# OS
+.DS_Store
+Thumbs.db
+

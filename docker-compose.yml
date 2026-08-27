@@ -1,0 +1,67 @@
+name: athletibase
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: athletibase-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-club_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-club_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-club_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-club_user} -d ${POSTGRES_DB:-club_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: athletibase-backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://club_user:club_pass@db:5432/club_db}
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-secret-in-production}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-dev-key-athletibase-platform-32b}
+      BACKUP_DIR: ${BACKUP_DIR:-/app/backups}
+      ATTACHMENTS_DIR: ${ATTACHMENTS_DIR:-/app/attachments}
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:-api}
+      BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD:-yPDvWapNx1Y3rBe3WDJqmw7dfIwwR6gF}
+      APP_NAME: ${APP_NAME:-AthletiBase}
+      CLUB_NAME: ${CLUB_NAME:-My Sports Club ASD}
+      CLUB_SUBTITLE: ${CLUB_SUBTITLE:-Club & Athlete Manager}
+      CLUB_SPORT: ${CLUB_SPORT:-trophy}
+      CLUB_PRIMARY_COLOR: ${CLUB_PRIMARY_COLOR:-#d90429}
+      CLUB_SECONDARY_COLOR: ${CLUB_SECONDARY_COLOR:-#2b2d42}
+      CLUB_LEGAL_NAME: ${CLUB_LEGAL_NAME:-My Sports Club A.S.D.}
+      CLUB_TAX_CODE: ${CLUB_TAX_CODE:-}
+      CLUB_FEDERATION_CODE: ${CLUB_FEDERATION_CODE:-}
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-admin@admin.it}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-Admin2026!}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - ./backups:/app/backups
+      - ./attachments:/app/attachments
+
+  frontend:
+    build: ./frontend
+    container_name: athletibase-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:
